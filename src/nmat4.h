@@ -1,6 +1,5 @@
-
-// nano templated matrix4 library
-// Dec 2019
+// nano templated row-major matrix4 library
+// 2026
 // Ivan DeWolf
 //
 // this was written with the goal of brevity and ease of use.
@@ -8,97 +7,94 @@
 // there is no error checking, 
 // this was not optimized for execution speed or mimimizing RAM usage.
 // this was not written to handle every possible requirement.
-// this is not documented, or written for ease of comprehension.
+// this is not documented, or written for ease of comprehension. 
+// basicly, this is not meant to be read, It's meant to be used.
+// for CUDA, before including: #define NTV_HD __host__ __device__
 
-#ifndef __nmat4_h__
-#define __nmat4_h__
-#include <iostream>
-#include <math.h>
+#pragma once
+#include <cmath>
 #include "nvec3.h"
 #include "nmat3.h"
+#ifndef NTV_HD
+#  define NTV_HD
+#endif
 namespace ntv {
 template <typename T>
-class nmat4 // nano matrix 4, 4x4 matrices for geometric transforms
+class nmat4 // nano matrix 4, row-major 4x4 matrices for geometric transforms
 {
 public:
   // ------------------------------------------------- constructors
-  nmat4(){this->identity();}
-  nmat4(const T& s){for(int i=0; i<16; ++i)n[i]=s;}
-  nmat4(const nmat4& m){for(int i=0; i<16; ++i)n[i]=m[i];}
-  nmat4(const nmat3<T>& m){for(int i=0; i<3; ++i)for(int j=0; j<3; ++j)(i,j)=m(i,j);}
+  NTV_HD nmat4(){this->identity();}
+  NTV_HD nmat4(const T& s){for(int i=0; i<16; ++i)n[i]=s;}
+  NTV_HD nmat4(const nmat3<T>& m){identity();for(int i=0; i<3; ++i)for(int j=0; j<3; ++j)(*this)(i,j)=m(i,j);}
   // ----------------------------------------------- element access
-  nmat4& operator += (const nmat4& m){for(int i=0; i<16; ++i)n[i]+=m[i];return *this;}
-  nmat4& operator -= (const nmat4& m){for(int i=0; i<16; ++i)n[i]-=m[i];return *this;}
-  nmat4& operator *= (const T& s){for(int i=0; i<16; ++i)n[i]*=s;return *this;}
-  nmat4& operator /= (const T& s){for(int i=0; i<16; ++i)n[i]/=s;return *this;}
-  T& operator [] (int i){return n[i];}
-  const T& operator [] (int i)const{return n[i];}
-  T& operator()(int r, int c){return n[(r*4) + c];}
-  const T& operator()(int r, int c)const{return n[(r*4) + c];}
+  NTV_HD nmat4& operator += (const nmat4& m){for(int i=0; i<16; ++i)n[i]+=m[i];return *this;}
+  NTV_HD nmat4& operator -= (const nmat4& m){for(int i=0; i<16; ++i)n[i]-=m[i];return *this;}
+  NTV_HD nmat4& operator *= (const T& s){for(int i=0; i<16; ++i)n[i]*=s;return *this;}
+  NTV_HD nmat4& operator /= (const T& s){for(int i=0; i<16; ++i)n[i]/=s;return *this;}
+  NTV_HD T& operator [] (int i){return n[i];}
+  NTV_HD const T& operator [] (int i)const{return n[i];}
+  NTV_HD T& operator()(int r, int c){return n[(r*4) + c];}
+  NTV_HD const T& operator()(int r, int c)const{return n[(r*4) + c];}
+  NTV_HD T get(int r, int c)const{return n[(r*4) + c];}
+  // first three of rows/cols (affine xyz); leaves w / bottom row alone unless col index 3
+  NTV_HD void setCols(const nvec3<T>& a, const nvec3<T>& b, const nvec3<T>& c){setCol(0,a);setCol(1,b);setCol(2,c);}
+  NTV_HD void setRows(const nvec3<T>& a, const nvec3<T>& b, const nvec3<T>& c){setRow(0,a);setRow(1,b);setRow(2,c);}
+  NTV_HD void setRow(int i,const nvec3<T>& v){n[(4*i)+0]=v[0]; n[(4*i)+1]=v[1]; n[(4*i)+2]=v[2];}
+  NTV_HD nvec3<T> getRow(int i)const{return nvec3<T>(n[(4*i)+0], n[(4*i)+1], n[(4*i)+2]);}
+  NTV_HD void setCol(int i,const nvec3<T>& v){n[(4*0)+i]=v[0]; n[(4*1)+i]=v[1]; n[(4*2)+i]=v[2];}
+  NTV_HD nvec3<T> getCol(int i)const{return nvec3<T>(n[(4*0)+i], n[(4*1)+i], n[(4*2)+i]);}
+  NTV_HD void set(const nmat4& m){for(int i=0; i<16; ++i)n[i]=m[i];}
   // ---------------------------------------------- matrix4 scalar operators
-  friend nmat4 operator*(const nmat4& m, T s){nmat4 out;for(int i=0; i<16; ++i)out[i]=m[i]*s;return out;}
-  friend nmat4 operator/(const nmat4& m, T s){nmat4 out;for(int i=0; i<16; ++i)out[i]=m[i]/s;return out;}
+  NTV_HD friend nmat4 operator*(const nmat4& m, T s){nmat4 out;for(int i=0; i<16; ++i)out[i]=m[i]*s;return out;}
+  NTV_HD friend nmat4 operator*(T s, const nmat4& m) { return m * s; }
+  NTV_HD friend nmat4 operator/(const nmat4& m, T s){nmat4 out;for(int i=0; i<16; ++i)out[i]=m[i]/s;return out;}
   // ------------------------------------------------ matrix4 vector operators
-  T rowVMult(int index, const nvec3<T>& v)const{T out = T(0.0);for(int i=0;i<3;++i)out+=n[(index*4)+i]*v[i];return out+n[(index*4)+3];}// perhaps private?
-  friend nvec3<T> operator*(const nmat4& m, const nvec3<T>& v){nvec3<T> out;for(int i=0;i<3;++i)out[i]=m.rowVMult(i,v);return out/m.rowVMult(3,v);}
+  NTV_HD T rowVMult(int index, const nvec3<T>& v)const{T out = T(0.0);for(int i=0;i<3;++i)out+=n[(index*4)+i]*v[i];return out+n[(index*4)+3];}
+  NTV_HD friend nvec3<T> operator*(const nmat4& m, const nvec3<T>& v){return nvec3<T>(m.rowVMult(0, v), m.rowVMult(1, v), m.rowVMult(2, v));}//affine only
   // ------------------------------------------- matrix4 matrix3 operator
-  nmat4& operator=(const nmat3<T>& m){this->identity();for(int i=0; i<3; ++i)for(int j=0; j<3; ++j)(*this)(i,j)=m(i,j);;return *this;}
-  nmat3<T> asM3()const{nmat3<T> out;for(int i=0; i<3; ++i)for(int j=0; j<3; ++j)out(i,j)=n[(i*4)+j];return out;}
+  NTV_HD nmat4& operator=(const nmat3<T>& m){this->identity();for(int i=0; i<3; ++i)for(int j=0; j<3; ++j)(*this)(i,j)=m(i,j);return *this;}
+  NTV_HD nmat3<T> asM3()const{nmat3<T> out;for(int i=0; i<3; ++i)for(int j=0; j<3; ++j)out(i,j)=n[(i*4)+j];return out;}
   // ------------------------------------------- matrix4 matrix4 operators
-  nmat4 operator+(const nmat4& m)const{nmat4 out;for(int i=0; i<16; ++i)out[i]=n[i]+m[i];return out;}
-  nmat4 operator-(const nmat4& m)const{nmat4 out;for(int i=0; i<16; ++i)out[i]=n[i]-m[i];return out;}
-  friend nmat4 operator*(const nmat4& mA, const nmat4& mB){nmat4 out(0);for(int i=0;i<4;++i)for(int j=0;j<4;++j)for(int k=0;k<4;++k)out(i,j)+=mA.get(i,k)*mB.get(k,j);return out;}
+  NTV_HD nmat4 operator+(const nmat4& m)const{nmat4 out;for(int i=0; i<16; ++i)out[i]=n[i]+m[i];return out;}
+  NTV_HD nmat4 operator-(const nmat4& m)const{nmat4 out;for(int i=0; i<16; ++i)out[i]=n[i]-m[i];return out;}
+  NTV_HD friend nmat4 operator*(const nmat4& mA, const nmat4& mB){nmat4 out(0);
+    for(int i=0;i<4;++i)for(int j=0;j<4;++j)for(int k=0;k<4;++k)out(i,j)+=mA.get(i,k)*mB.get(k,j);return out;}
+  NTV_HD nmat4& operator*=(const nmat4& m){*this=(*this)*m;return *this;}
   // ---------------------------------------- equality operators
-  bool operator==(const nmat4& m)const{for(int i=0; i<16; ++i)if(n[i]!=m[i])return false;return true;}
-  bool operator!=(const nmat4& m)const{return !(*this==m);}
-  // ----------------------------------------- accessor functions
-  const T& get(int r, int c)const{return (n[(r*4) + c]);}
-  nvec3<T> getRowVec3(int index)const{nvec3<T> out; for(int i=0; i<3; ++i)out[i]=get(index, i);return out;}
-  nvec3<T> getColVec3(int index)const{nvec3<T> out; for(int i=0; i<3; ++i)out[i]=get(i, index);return out;}
-  void set(const nmat4& m){for(int i=0; i<16; ++i){n[i]=m[i];}}
-  void setVecRow(int i,const nvec3<T> v){n[(4*i)+0]=v[0]; n[(4*i)+1]=v[1]; n[(4*i)+2]=v[2];}
+  NTV_HD bool operator==(const nmat4& m)const{for(int i=0; i<16; ++i)if(n[i]!=m[i])return false;return true;}
+  NTV_HD bool operator!=(const nmat4& m)const{return !(*this==m);}
+  NTV_HD bool almostEqual(const nmat4& m,T eps)const{for(int i=0;i<16;++i){if(std::fabs(n[i]-m.n[i])>eps)return false;}return true;}
   // ------------------------------------------ utility functions
-  friend std::ostream& operator << (std::ostream& s, const nmat4& m){
-    s<<"\n("<<m.n[0]<<", "<<m.n[4]<<", "<<m.n[8]<<", "<<m.n[12]<<")";
-    s<<"\n("<<m.n[1]<<", "<<m.n[5]<<", "<<m.n[9]<<", "<<m.n[13]<<")";
-    s<<"\n("<<m.n[2]<<", "<<m.n[6]<<", "<<m.n[10]<<", "<<m.n[14]<<")";
-    s<<"\n("<<m.n[3]<<", "<<m.n[7]<<", "<<m.n[11]<<", "<<m.n[15]<<")";
-    return s;}
-  void identity(){
-    n[0] =1;n[1] =0;n[2] =0;n[3] =0;
-    n[4] =0;n[5] =1;n[6] =0;n[7] =0;
-    n[8] =0;n[9] =0;n[10]=1;n[11]=0;
-    n[12]=0;n[13]=0;n[14]=0;n[15]=1;}
-  void setRotation(const nvec3<T>& Axis, T angle) {
-    T c = cos(angle); T s = sin(angle); T t = 1.0 - c; nvec3<T> A,B,C;
-    A.set(t*Axis[0]*Axis[0] + c, t*Axis[0]*Axis[1] + s*Axis[2], t*Axis[0]*Axis[2] - s*Axis[1]);
-    B.set(t*Axis[0]*Axis[1] - s*Axis[2], t*Axis[1]*Axis[1] + c, t*Axis[1]*Axis[2] + s*Axis[0]);
-    C.set(t*Axis[0]*Axis[2] + s*Axis[1], t*Axis[1]*Axis[2] - s*Axis[0], t*Axis[2]*Axis[2] + c);
-    setVecRow(0, A); setVecRow(1, B); setVecRow(2, C);}
-  void rotate(const nvec3<T>& Axis, T angle) {
-    nmat4<T> Mr, result(0); Mr.setRotation(Axis, angle);
-    for(int i=0;i<4;++i)for(int j=0;j<4;++j)for(int k=0;k<4;++k)result(i,j)+=get(i,k)*Mr.get(k,j);
-    set(result);}
-  void setRotation(const nvec3<T>& Rot){
-    nmat4<T> xyz[3];
-    int idxA, idxB, idxC, idxD;
+  NTV_HD void identity(){ for(int i=0;i<4;++i)for(int j=0;j<4;++j)if(i==j)n[i*4+j]=1;else n[i*4+j]=0;}
+  NTV_HD void transpose(){
+    nmat4<T> holder;
+    for(int c=0;c<4;++c)for(int r=0;r<4;++r)holder(c,r) = n[(r*4) + c];
+    for(int i=0; i<16; ++i)n[i] = holder[i];}
+  NTV_HD void setRotation(const nvec3<T>& Axis, T angle) {nvec3<T> a=Axis.normalized();identity();
+    T c = std::cos(angle); T s = std::sin(angle); T t = 1.0 - c; nvec3<T> A,B,C;
+    A.set(t*a[0]*a[0] + c, t*a[0]*a[1] - s*a[2], t*a[0]*a[2] + s*a[1]);
+    B.set(t*a[0]*a[1] + s*a[2], t*a[1]*a[1] + c, t*a[1]*a[2] - s*a[0]);
+    C.set(t*a[0]*a[2] - s*a[1], t*a[1]*a[2] + s*a[0], t*a[2]*a[2] + c);
+    setRows(A, B, C);}
+  NTV_HD void rotate(const nvec3<T>& Axis, T angle) {nmat4<T> Mr, result(0); Mr.setRotation(Axis, angle);
+    for(int i=0;i<4;++i)for(int j=0;j<4;++j)for(int k=0;k<4;++k)result(i,j)+=get(i,k)*Mr.get(k,j);set(result);}
+  NTV_HD void setRotation(const nvec3<T>& Rot){identity();nmat4<T> xyz[3];int idxA,idxB,idxC,idxD;
     for(int i=0; i<3; ++i){
-      T Crot = cos(Rot[i]); T Srot = sin(Rot[i]);
-      if(i==0){idxA=1;idxB=2;idxC=1,idxD=2;} if(i==1){idxA=0;idxB=2;idxC=2,idxD=0;} if(i==2){idxA=0;idxB=1;idxC=0,idxD=1;}
-      xyz[i](idxA,idxA)=Crot; xyz[i](idxB,idxB)=Crot; xyz[i](idxC,idxD)=Srot; xyz[i](idxD,idxC)=-Srot;}
+      T Crot = std::cos(Rot[i]); T Srot = std::sin(Rot[i]);
+      if(i==0){idxA=1;idxB=2;idxC=1;idxD=2;}
+      if(i==1){idxA=0;idxB=2;idxC=2;idxD=0;}
+      if(i==2){idxA=0;idxB=1;idxC=0;idxD=1;}
+      xyz[i](idxA,idxA)=Crot; xyz[i](idxB,idxB)=Crot; xyz[i](idxC,idxD)=-Srot; xyz[i](idxD,idxC)=Srot;}
     set(xyz[0]*xyz[1]*xyz[2]);}
-  void rotate(const nvec3<T>& Rot) {
+  NTV_HD void rotate(const nvec3<T>& Rot) {
     nmat4<T> Mr, result(0); Mr.setRotation(Rot);
     for(int i=0;i<4;++i)for(int j=0;j<4;++j)for(int k=0;k<4;++k)result(i,j)+=get(i,k)*Mr.get(k,j);
     set(result);}
-  void translate(const nvec3<T>& v){n[3]+=v[0]; n[7]+=v[1]; n[11]+=v[2];}
-  void scale(const nvec3<T>& v){for(int r=0; r<3; ++r){for(int c=0; c<3; ++c){n[(r*4)+c] *= v[c];}}}
-  nmat4& transpose(){
-    nmat4<T> holder;
-    for(int c=0;c<4;++c)for(int r=0;r<4;++r)holder(c,r) = n[(r*4) + c];
-    for(int i=0; i<16; ++i)n[i] = holder[i]; return *this;}
-  T determinant2d(int a, int b, int c, int d)const{return n[a] * n[d] - n[c] * n[b];}
-  T determinant()const{
+  NTV_HD void translate(const nvec3<T>& v){n[3]+=v[0]; n[7]+=v[1]; n[11]+=v[2];}
+  NTV_HD void scale(const nvec3<T>& v){for(int r=0; r<3; ++r){for(int c=0; c<3; ++c){n[(r*4)+c] *= v[c];}}}// column scaling
+  NTV_HD T determinant2d(int a, int b, int c, int d)const{return n[a] * n[d] - n[c] * n[b];}
+  NTV_HD T determinant()const{
     T ab=determinant2d(8,12,9,13);
     T ac=determinant2d(8,12,10,14);
     T ad=determinant2d(8,12,11,15);
@@ -111,38 +107,58 @@ public:
     T BCD=n[5]*cd-n[6]*bd+n[7]*bc;
     T one=n[0]*BCD;T two=n[1]*ACD;T three=n[2]*ABD;T four=n[3]*ABC;
     return one-two+three-four;}
-  nmat4 adjoint()const{
-  	nmat4 out;
-	  T abl = determinant2d( 8,12, 9,13);T abs = determinant2d(4,12,5,13);T abu = determinant2d(4,8,5,9 );
-	  T acl = determinant2d( 8,12,10,14);T acs = determinant2d(4,12,6,14);T acu = determinant2d(4,8,6,10);
-	  T adl = determinant2d( 8,12,11,15);T ads = determinant2d(4,12,7,15);T adu = determinant2d(4,8,7,11);
-	  T bcl = determinant2d( 9,13,10,14);T bcs = determinant2d(5,13,6,14);T bcu = determinant2d(5,9,6,10);
-	  T bdl = determinant2d( 9,13,11,15);T bds = determinant2d(5,13,7,15);T bdu = determinant2d(5,9,7,11);
-	  T cdl = determinant2d(10,14,11,15);T cds = determinant2d(6,14,7,15);T cdu = determinant2d(6,10,7,11);	
-	  T ABCll=n[4]*bcl-n[5]*acl+n[6]*abl;T ABCul=n[0]*bcl-n[1]*acl+n[2]*abl;T ABCus=n[0]*bcs-n[1]*acs+n[2]*abs;T ABCuu=n[0]*bcu-n[1]*acu+n[2]*abu;
-	  T ACDll=n[4]*cdl-n[6]*adl+n[7]*acl;T ACDul=n[0]*cdl-n[2]*adl+n[3]*acl;T ACDus=n[0]*cds-n[2]*ads+n[3]*acs;T ACDuu=n[0]*cdu-n[2]*adu+n[3]*acu;
-	  T ABDll=n[4]*bdl-n[5]*adl+n[7]*abl;T ABDul=n[0]*bdl-n[1]*adl+n[3]*abl;T ABDus=n[0]*bds-n[1]*ads+n[3]*abs;T ABDuu=n[0]*bdu-n[1]*adu+n[3]*abu;
-	  T BCDll=n[5]*cdl-n[6]*bdl+n[7]*bcl;T BCDul=n[1]*cdl-n[2]*bdl+n[3]*bcl;T BCDus=n[1]*cds-n[2]*bds+n[3]*bcs;T BCDuu=n[1]*cdu-n[2]*bdu+n[3]*bcu;
-	  out[0]=BCDll;out[1]=-ACDll;out[2]=ABDll;out[3]=-ABCll;
-	  out[4]=BCDul;out[5]=-ACDul;out[6]=ABDul;out[7]=-ABCul;
-	  out[8]=BCDus;out[9]=-ACDus;out[10]=ABDus;out[11]=-ABCus;
-	  out[12]=BCDuu;out[13]=-ACDuu;out[14]=ABDuu;out[15]=-ABCuu;
-	  out.transpose();return out;}
-  nmat4 inverse()const{return adjoint() * (1.0/determinant());}
-  void extract(nvec3<T>& Trans,nvec3<T>& Rot,nvec3<T>& Scl)const{
-    for(int i=0; i<3; ++i)Scl[i] = getColVec3(i).length();Trans = getRowVec3(3);Rot[0] = -atan2(-(get(1,2)/Scl[2]), (get(2,2)/Scl[2]));
-    T cosYangle = sqrt(pow((get(0,0)/Scl[0]), 2) + pow((get(0,1)/Scl[1]), 2));Rot[1] = -atan2((get(0,2)/Scl[2]), cosYangle);
-    T sinXangle = sin(-Rot[0]);T cosXangle = cos(-Rot[0]);
-    Rot[2] = -atan2(cosXangle * (get(1,0)/Scl[0]) + sinXangle * (get(2,0)/Scl[0]), cosXangle * (get(1,1)/Scl[1]) + sinXangle * (get(2,1)/Scl[1]));
+  // adjugate = transpose of cofactor matrix
+  NTV_HD nmat4 adjoint() const {
+    const T a00=get(0,0), a01=get(0,1), a02=get(0,2), a03=get(0,3);
+    const T a10=get(1,0), a11=get(1,1), a12=get(1,2), a13=get(1,3);
+    const T a20=get(2,0), a21=get(2,1), a22=get(2,2), a23=get(2,3);
+    const T a30=get(3,0), a31=get(3,1), a32=get(3,2), a33=get(3,3);
+    // cofactors C_ij = (-1)^{i+j} * minor_ij
+    const T c00 =  det3(a11,a12,a13, a21,a22,a23, a31,a32,a33);
+    const T c01 = -det3(a10,a12,a13, a20,a22,a23, a30,a32,a33);
+    const T c02 =  det3(a10,a11,a13, a20,a21,a23, a30,a31,a33);
+    const T c03 = -det3(a10,a11,a12, a20,a21,a22, a30,a31,a32);
+    const T c10 = -det3(a01,a02,a03, a21,a22,a23, a31,a32,a33);
+    const T c11 =  det3(a00,a02,a03, a20,a22,a23, a30,a32,a33);
+    const T c12 = -det3(a00,a01,a03, a20,a21,a23, a30,a31,a33);
+    const T c13 =  det3(a00,a01,a02, a20,a21,a22, a30,a31,a32);
+    const T c20 =  det3(a01,a02,a03, a11,a12,a13, a31,a32,a33);
+    const T c21 = -det3(a00,a02,a03, a10,a12,a13, a30,a32,a33);
+    const T c22 =  det3(a00,a01,a03, a10,a11,a13, a30,a31,a33);
+    const T c23 = -det3(a00,a01,a02, a10,a11,a12, a30,a31,a32);
+    const T c30 = -det3(a01,a02,a03, a11,a12,a13, a21,a22,a23);
+    const T c31 =  det3(a00,a02,a03, a10,a12,a13, a20,a22,a23);
+    const T c32 = -det3(a00,a01,a03, a10,a11,a13, a20,a21,a23);
+    const T c33 =  det3(a00,a01,a02, a10,a11,a12, a20,a21,a22);
+    // store C^T
+    nmat4 out(0);
+    out.n[0]=c00; out.n[1]=c10; out.n[2]=c20; out.n[3]=c30;
+    out.n[4]=c01; out.n[5]=c11; out.n[6]=c21; out.n[7]=c31;
+    out.n[8]=c02; out.n[9]=c12; out.n[10]=c22; out.n[11]=c32;
+    out.n[12]=c03; out.n[13]=c13; out.n[14]=c23; out.n[15]=c33;
+    return out;
   }
-  void lookat(const nvec3<T>& from, const nvec3<T>& to) {nvec3<T> look=(to-from).normalized();nmat3<T> m3;m3.lookat(look,nvec3<T>(0,1,0));*this=m3;this->translate(from);}
+  NTV_HD nmat4 inverse()const{T det = determinant();if(det==T(0))return nmat4();return adjoint()*(T(1)/det);}
+  NTV_HD void extract(nvec3<T>& Trans,nvec3<T>& Rot,nvec3<T>& Scl)const{
+    for(int i=0; i<3; ++i)Scl[i] = getCol(i).length(); Trans=getCol(3);
+    // right-hand XYZ Euler matching setRotation: R = Rx * Ry * Rz
+    Rot[0]=std::atan2(-(get(1,2)/Scl[2]),(get(2,2)/Scl[2]));
+    T cosYangle = std::sqrt(std::pow((get(0,0)/Scl[0]), 2) + std::pow((get(0,1)/Scl[1]), 2));
+    Rot[1]=std::atan2((get(0,2)/Scl[2]), cosYangle);
+    T s=std::sin(Rot[0]); T c=std::cos(Rot[0]);
+    Rot[2]=std::atan2(c*(get(1,0)/Scl[0])+s*(get(2,0)/Scl[0]), c*(get(1,1)/Scl[1])+s*(get(2,1)/Scl[1]));
+  }
+  // view matrix: view-style linear (M*look≈+Z) and translation -R*from so M*from≈0
+  NTV_HD void lookat(const nvec3<T>& from, const nvec3<T>& to) {
+    nvec3<T> look=(to-from).normalized();nmat3<T> m3;m3.lookat(look,nvec3<T>(0,1,0));*this=m3;
+    nvec3<T> t=-(m3*from);n[3]=t[0];n[7]=t[1];n[11]=t[2];}
 private:
+  NTV_HD static T det3(T a,T b,T c, T d,T e,T f, T g,T h,T i){return a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);}
   T n[16];
 };
 } //end ntv namespace
-#endif
 
-//Copyright 2025 Ivan DeWolf
+//Copyright 2026 Ivan DeWolf
 //Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 //The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 //THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

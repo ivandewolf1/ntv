@@ -2,32 +2,40 @@
 
 This simple vector/matrix library is designed to be header only with no dependencies.
 
-**This was written with the goals of brevity and ease of use, there is no error checking, focus on utility. Brevity > features.**
+**This was written with the goals of brevity and ease of use, there is no error checking, focus on utility.**
 
-the goal was to keep each header under 100 lines of code. It's close to successful by this measure.
+# Brevity > features.
+
+The goal was to keep each header very short. Matrices are row-major; rotations are right-handed.
+
+## Documentation
+
+- [Project overview](docs/overview.md) — design philosophy, modules, and conventions
 
 ## compiling
-most applications will not need to compile anything here, as all code is in header files. Simply #include the header, and compile your project.
-The vectors library in nvec3.h do not require the other headers, this may be the only file you need.
-the matrix3 and matrix4 headers require the the vector3 header, but neither requires the other matrix header.
+most applications will not need to compile anything here, as all code is in header files. Simply #include the header, and compile your project. 
+`nvec2.h` / `nvec3.h` stand alone. `nmat3` needs `nvec2` / `nvec3` / `nquat`; `nmat4` needs `nvec3` / `nmat3`. Neither matrix header requires the other.
+For `operator<<`, include `ntv_io.h` (`nvec2` / `nvec3` / `nmat3` / `nmat4` / `nquat`).
+For CUDA, define the attribute macro before including, e.g. `#define NTV_HD __host__ __device__`. It defaults to empty.
+`nmat3 * nvec2` is 2D affine (treats the vector as `(x,y,1)`, no w-divide), matching `nmat4 * nvec3`.
 
-The repository includes a simple test app, which can be compiled using cmake.
+The repository includes a simple test app in `test/`, which can be compiled using cmake.
 
 ```
 mkdir build
 cd build
-cmake ../src/
+cmake ..
 make
-./tester >../testerOutput.txt
+./testApp
 ```
-read tester.C for details.
+Tests live in `test/test_nvec2.C`, `test_nvec3.C`, `test_nmat3.C`, `test_nmat4.C`, `test_nquat.C` (driven by `test/main.C`).
 
 
 ## origin
-There are several small vector/matrix libraries to choose from. I have previously found the one presented on parges 534 to 557 of the book "Graphics Gems IV", Jean-François Doué to be a good example
+There are several small vector/matrix libraries to choose from. I have previously found the one presented on pages 534 to 557 of the book "Graphics Gems IV", Jean-François Doué to be a good example
 (http://www.realtimerendering.com/resources/GraphicsGems/gems.html#gemsiv)
 (http://www.realtimerendering.com/resources/GraphicsGems/gemsiv/vec_mat/)
 
-this was very brief and useful, but I needeed a version that was templated and had a determinant function, and I could not quickly find one, so I wrote this one.
+This was very brief and useful, but I needed a version that was templated and had a determinant function, and I could not quickly find one, so I wrote this one.
 
 I hope it is useful to you.
