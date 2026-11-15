@@ -20,7 +20,7 @@ The goal was to keep each header very short. None are over 200 lines, source dir
 
 ![RTIOW on CUDA](samples/CUDA/sample_thumb.jpg)
 
-- [RTIOW on CUDA](samples/CUDA/README.md) — same final scene on the GPU, using `ntv::nvec3<float>` with `NTL_HD ~ 4 seconds render time`
+- [RTIOW on CUDA](samples/CUDA/README.md) — same final scene on the GPU, using `ntv::nvec3<float>` with `NTL_HD` ~4 seconds render time (RTX 4090)
 
 ## compiling
 
