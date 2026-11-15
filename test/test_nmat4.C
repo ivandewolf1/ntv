@@ -232,6 +232,20 @@ nmat4Test()
     L2.lookat(from, to);
     expect_vec(L2 * from, nvec3<double>(0, 0, 0), 1e-6, "lookat M*from ~ 0");
     expect_vec(L2 * to, nvec3<double>(0, 0, (to - from).length()), 1e-5, "lookat M*to on +Z");
+
+    nmat4<double> L2y;
+    L2y.lookat(from, to, nvec3<double>(0, 1, 0));
+    expect_mat4(L2y, L2, 1e-6, "lookat(from,to,+Y) == lookat(from,to)");
+
+    nvec3<double> fromX(0, 0, 0), toX(1, 0, 0);
+    nmat4<double> Lup;
+    Lup.lookat(fromX, toX, nvec3<double>(0, 0, 1));
+    nvec3<double> lookX(1, 0, 0);
+    expect_vec(Lup * fromX, nvec3<double>(0, 0, 0), 1e-6, "lookat(up) M*from ~ 0");
+    expect_vec(Lup * lookX, nvec3<double>(0, 0, 1), 1e-6, "lookat(up) M*look ~ +Z");
+    nmat4<double> Ldef;
+    Ldef.lookat(fromX, toX); // default up +Y
+    expect_true(!Lup.almostEqual(Ldef, 1e-6), "lookat custom up differs from default +Y");
   }
 
   const int nfail = g_fails - fails_before;

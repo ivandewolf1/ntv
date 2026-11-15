@@ -97,7 +97,7 @@ Returns a unit copy via `normalize()` (near-zero input returned unchanged).
 
 ### `conjugate() const`
 
-Returns `(-i, -j, -k, r)`. For a **unit** quaternion this is the inverse rotation.
+Returns `(-i, -j, -k, r)`. Always valid as a conjugate; for a **unit** quaternion this is also the inverse rotation.
 
 ```cpp
 nquat<double> qc = q.conjugate();

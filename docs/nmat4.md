@@ -286,14 +286,15 @@ M2.scale(s);
 M2.translate(t);           // ~ M for well-behaved SRT
 ```
 
-### `lookat(from, to)`
+### `lookat(from, to)` / `lookat(from, to, up)`
 
-Builds a **view matrix**: view-style linear part from [`nmat3::lookat(look, +Y)`](nmat3.md) with `look = (to - from).normalized()`, and translation `t = -R * from` so `M * from ≈ 0` and `M * look_dir ≈ +Z`.
+Builds a **view matrix**: view-style linear part from [`nmat3::lookat`](nmat3.md) with `look = (to - from).normalized()`, and translation `t = -R * from` so `M * from ≈ 0` and `M * look_dir ≈ +Z`. Two-arg form uses `up = (0,1,0)`.
 
 ```cpp
 nmat4<double> L;
 L.lookat(nvec3<double>(5, 0, 0), nvec3<double>(6, 0, 1));
 nvec3<double> eye = L * nvec3<double>(5, 0, 0);  // ~ (0, 0, 0)
+L.lookat(from, to, nvec3<double>(0, 0, 1));       // custom up
 ```
 
 ---

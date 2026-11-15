@@ -38,7 +38,7 @@ Dependency sketch:
 - `nmat4` needs `nvec3` and `nmat3`.
 - Neither matrix header requires the other.
 
-**CUDA:** before including, `#define NTV_HD __host__ __device__`. It defaults to empty on the host.
+**CUDA:** before including, `#define NTL_HD __host__ __device__`. It defaults to empty on the host.
 
 **Conventions (short):** matrices are **row-major**; rotations are **right-handed**. Affine multiplies `nmat4 * nvec3` and `nmat3 * nvec2` treat the vector as a point (implicit `w = 1`) and do not divide by `w`. `nvec3 * nvec3` is a piecewise multiply, NOT a dot product.
 

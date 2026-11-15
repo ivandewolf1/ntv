@@ -18,7 +18,7 @@ Includes [`nvec2`](nvec2.md), [`nvec3`](nvec3.md), [`nmat3`](nmat3.md), [`nmat4`
 | Math headers | `ntv_io.h` |
 |--------------|------------|
 | No iostream | Host-only streams |
-| Safe with `NTV_HD` / device compiles | Not for device code |
+| Safe with `NTL_HD` / device compiles | Not for device code |
 | Minimal deps (`<cmath>` etc.) | Pulls all ntv types + iostream |
 
 ---
