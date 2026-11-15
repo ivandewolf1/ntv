@@ -12,19 +12,15 @@ The goal was to keep each header very short. None are over 200 lines, source dir
 
 - [Project overview](docs/overview.md) — design philosophy, modules, and conventions
 
-
-
 ## Samples
 
-[![RTIOW final scene](samples/RTIOW/sample_thumb.jpg)](samples/RTIOW/README.md)
+![RTIOW final scene](samples/RTIOW/sample_thumb.jpg)
 
-- [Ray Tracing in One Weekend (RTIOW)](samples/RTIOW/README.md) — final scene from the book, using `ntv::nvec3` for vectors
+- [Ray Tracing in One Weekend (RTIOW)](samples/RTIOW/README.md) — final scene from the book, using `ntv::nvec3` for vectors, ~4 hours render time (unthreaded)
 
-[![RTIOW on CUDA](samples/CUDA/sample_thumb.jpg)](samples/CUDA/README.md)
+![RTIOW on CUDA](samples/CUDA/sample_thumb.jpg)
 
-- [RTIOW on CUDA](samples/CUDA/README.md) — same final scene on the GPU, using `ntv::nvec3<float>` with `NTL_HD`
-
-
+- [RTIOW on CUDA](samples/CUDA/README.md) — same final scene on the GPU, using `ntv::nvec3<float>` with `NTL_HD ~ 4 seconds render time`
 
 ## compiling
 

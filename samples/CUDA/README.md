@@ -41,8 +41,6 @@ OpenEXR output uses Christopher Kulla’s
 > Chris Kulla.
 > [Tiny OpenEXR output (nanoexr)](https://gist.github.com/fpsunflower/e5c99116ff94114d1cbe).
 
-
-
 ## Build & run
 
 Requires a CUDA toolkit and a CMake that supports the CUDA language (3.18+).
@@ -57,10 +55,9 @@ cmake --build .
 
 Output is written to `build/test.exr` (OpenEXR via `nanoexr.h`).
 
-Default settings in `main.cu` match the book’s final scene scale (e.g. 1200×800, 100 samples). Rendering on my paptop took under 3 seconds; considerably better than the 4 hours on a single CPU.
+Default settings in `main.cu` match the book’s final scene scale (e.g. 1200×800, 100 samples). Rendering on my paptop took under 3 seconds; considerably better than the 5 hours on a single CPU.
 
 ## Layout
-
 
 | File                         | Role                                                                 |
 | ---------------------------- | -------------------------------------------------------------------- |
@@ -74,12 +71,7 @@ Default settings in `main.cu` match the book’s final scene scale (e.g. 1200×8
 | `CMakeLists.txt`             | CUDA + C++17, `NTL_HD`, `CUDA::cudart`                               |
 | `sample.jpg`                 | Completed final-scene render                                         |
 
-
-
-
 ## Differences from the book / CPU sample
-
-
 
 ### Vector type
 
@@ -97,7 +89,6 @@ callable from kernels.
 
 ### API mapping
 
-
 | Book                      | This sample (ntv)        |
 | ------------------------- | ------------------------ |
 | `v.x()` / `.y()` / `.z()` | `v[0]` / `v[1]` / `v[2]` |
@@ -105,9 +96,6 @@ callable from kernels.
 | `cross(u, v)`             | `u.cross(v)`             |
 | `unit_vector(v)`          | `v.normalized()`         |
 | `v.length_squared()`      | `v.length2()`            |
-
-
-
 
 ### CUDA-specific deltas
 
@@ -119,8 +107,6 @@ callable from kernels.
 - Keep `rtweekend`-style host headers free of `<functional>` / `<random>` /
 `<thread>` when included from `.cu` — older nvcc + libstdc++ often fails in
 `std_function.h`.
-
-
 
 ### Output format
 
