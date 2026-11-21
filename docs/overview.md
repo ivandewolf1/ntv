@@ -1,6 +1,6 @@
 # Overview
 
-**ntv** (*nano templated vectors*) is a small, header-only C++ math kit for 2D/3D geometry: vectors, matrices, and quaternions. It is meant to be *used*, not studied — short headers, no framework, no dependencies beyond the standard library.
+**ntv** (*nano templated vectors*) is a small, header-only C++ math kit for 2D/3D vectors, matrices, and quaternions. Scalar type is a template parameter (float, double, …), and an optional NTL_HD prefix keeps the same headers usable from CUDA.  It is meant to be *used*, not studied — short headers, no framework, no dependencies beyond the standard library.
 
 ## Philosophy
 
