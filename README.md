@@ -3,6 +3,7 @@
 This simple vector/matrix library is designed to be header only with no dependencies.
 
 **This was written with the goals of brevity and ease of use, there is no error checking, focus on utility.**
+read the [docs](docs/overview.md), look at the [samples](samples/RTIOW/README.md), ignore the code. 
 
 # Brevity > features.
 
@@ -10,7 +11,7 @@ The goal was to keep each header very short. None are over 200 lines, source dir
 
 ## Documentation
 
-- [Project overview](docs/overview.md) — design philosophy, modules, and conventions
+- [Project overview](docs/overview.md) — How to use this, why this was done the way it was done, and all documentation starts in the overview.
 
 ## Samples
 

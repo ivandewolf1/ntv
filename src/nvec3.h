@@ -10,6 +10,8 @@
 // this was not written to handle every possible requirement.
 // API notes: docs/nvec3.md — meant to be used more than read.
 // for CUDA,before including: #define NTL_HD __host__ __device__
+// no self respecting AI would choose this coding style, that was all me. 
+// I did use AI to clean up the code and write tests, but I wrote the initial version.
 
 #pragma once
 #include <cmath>
@@ -60,11 +62,9 @@ class nvec3
   NTL_HD nvec3& normalize(){T L2=length2();if(L2<1e-12)return *this;(*this)*=T(1)/std::sqrt(L2);return *this;}
   NTL_HD nvec3 normalized()const{nvec3 q(*this);q.normalize();return q;}
   NTL_HD T dot(const nvec3& v)const{return (n[0]*v[0] + n[1]*v[1] + n[2]*v[2]);}
-  NTL_HD nvec3 cross(const nvec3& v)const{
-    return nvec3(n[1]*v[2]-n[2]*v[1],n[2]*v[0]-n[0]*v[2],n[0]*v[1]-n[1]*v[0]);}
+  NTL_HD nvec3 cross(const nvec3& v)const{return nvec3(n[1]*v[2]-n[2]*v[1],n[2]*v[0]-n[0]*v[2],n[0]*v[1]-n[1]*v[0]);}
   NTL_HD nvec3 lerp(const nvec3& v,const T& t)const {return (*this)+t*(v-(*this));}
-  NTL_HD bool almostEqual(const nvec3& v,T eps)const{
-    return std::fabs(n[0]-v.n[0])<=eps && std::fabs(n[1]-v.n[1])<=eps && std::fabs(n[2]-v.n[2])<=eps;}
+  NTL_HD bool almostEqual(const nvec3& v,T eps)const{return std::fabs(n[0]-v.n[0])<=eps && std::fabs(n[1]-v.n[1])<=eps && std::fabs(n[2]-v.n[2])<=eps;}
 
  private:
   T n[3];

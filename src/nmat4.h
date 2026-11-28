@@ -9,6 +9,8 @@
 // this was not written to handle every possible requirement.
 // API notes: docs/nmat4.md — meant to be used more than read.
 // for CUDA, before including: #define NTL_HD __host__ __device__
+// no self respecting AI would choose this coding style, that was all me. 
+// I did use AI to clean up the code and write tests, but I wrote the initial version.
 
 #pragma once
 #include <cmath>

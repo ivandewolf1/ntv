@@ -10,6 +10,8 @@
 // see https://google.github.io/mathfu/quaternion_8h_source.html
 // API notes: docs/nquat.md — meant to be used more than read.
 // for CUDA,before including: #define NTL_HD __host__ __device__
+// no self respecting AI would choose this coding style, that was all me. 
+// I did use AI to clean up the code and write tests, but I wrote the initial version.
 
 #pragma once
 #include <cmath>
@@ -59,7 +61,7 @@ namespace ntv {
             axis=real()>=T(0)?imag():-imag();T v2=axis.length();
             if (v2 == T(0)){axis.set(1,0,0);angle=0;return;}
             axis.normalize();T wabs=real()>=T(0)?real():-real();angle=T(2)*std::atan2(v2,wabs);}
-        NTL_HD nquat slerp(const nquat& q2,T tau) const {
+        NTL_HD nquat slerp(const nquat& q2,T tau) const { // spherical LERP, standard quat tool
             nquat qa=this->normalized();nquat qb=q2.normalized();T d=qa.dot(qb);if (d<T(0)){qb*=T(-1);d=-d;}
             if (d > T(0.9995)){const T Tinv=T(1)-tau;
                 nquat res(qa[0]*Tinv+qb[0]*tau,qa[1]*Tinv+qb[1]*tau,qa[2]*Tinv+qb[2]*tau,qa[3]*Tinv+qb[3]*tau);

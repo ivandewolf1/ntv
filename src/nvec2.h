@@ -10,6 +10,8 @@
 // this was not written to handle every possible requirement.
 // API notes: docs/nvec2.md — meant to be used more than read.
 // for CUDA,before including: #define NTL_HD __host__ __device__
+// no self respecting AI would choose this coding style, that was all me. 
+// I did use AI to clean up the code and write tests, but I wrote the initial version.
 
 #pragma once
 #include <cmath>
@@ -61,8 +63,7 @@ class nvec2
   NTL_HD nvec2 normalized()const{nvec2 q(*this);q.normalize();return q;}
   NTL_HD T dot(const nvec2& v) const{return (n[0]*v[0] + n[1]*v[1]);}
   NTL_HD nvec2 lerp(const nvec2& v,const T& t) const{return (*this) + t*(v-(*this));}
-  NTL_HD bool almostEqual(const nvec2& v,T eps) const {
-    return std::fabs(n[0]-v.n[0]) <= eps && std::fabs(n[1]-v.n[1]) <= eps;}
+  NTL_HD bool almostEqual(const nvec2& v,T eps) const {return std::fabs(n[0]-v.n[0]) <= eps && std::fabs(n[1]-v.n[1]) <= eps;}
 
  private:
   T n[2];
