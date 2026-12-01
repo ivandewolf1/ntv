@@ -44,15 +44,18 @@ namespace ntv {
         NTL_HD nquat normalized()const{nquat q(*this);q.normalize();return q;}
         NTL_HD nquat conjugate()const{return nquat(-n[0],-n[1],-n[2],n[3]);}// for unit q this is the inverse
         // ------------------------------------------- quaternion vector operator (rotate vector) assumes unit quat
-        NTL_HD nvec3<T> operator*(const nvec3<T>& v)const{T rr=real()+real();return rr*imag().cross(v)+(rr*real()-1)*v+2*imag().dot(v)*imag();}
+        NTL_HD nvec3<T> operator*(const nvec3<T>& v)const{
+            T rr=real()+real();return rr*imag().cross(v)+(rr*real()-1)*v+2*imag().dot(v)*imag();}
         // ----------------------------------------- quaternion quaternion operator
-        NTL_HD friend nquat operator*(const nquat& qA,const nquat& qB){T r = qA.real()*qB.real()-qA.imag().dot(qB.imag());
+        NTL_HD friend nquat operator*(const nquat& qA,const nquat& qB){
+            T r = qA.real()*qB.real()-qA.imag().dot(qB.imag());
             nvec3<T> i = qA.real()*qB.imag()+qB.real()*qA.imag()+qA.imag().cross(qB.imag());return nquat(r,i);}
        // --------------------------------------------- utility functions
         NTL_HD T length2() const {return n[0]*n[0] + n[1]*n[1] + n[2]*n[2] + n[3]*n[3];}
         NTL_HD T length() const {return std::sqrt(length2());}
         NTL_HD T dot(const nquat& qB)const{return real()*qB.real()+imag().dot(qB.imag());}
-        NTL_HD bool almostEqual(const nquat& q,T eps) const{for(int i=0;i<4;++i){if(std::fabs(n[i]-q.n[i])>eps)return false;}return true;}
+        NTL_HD bool almostEqual(const nquat& q,T eps) const{
+            for(int i=0;i<4;++i){if(std::fabs(n[i]-q.n[i])>eps)return false;}return true;}
 
         NTL_HD nquat scaleAngle(T s) const {
             nvec3<T> axis;T angle;toAxisAngle(axis,angle);

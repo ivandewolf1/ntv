@@ -51,11 +51,15 @@ public:
   NTL_HD friend nmat4 operator*(T s, const nmat4& m) { return m * s; }
   NTL_HD friend nmat4 operator/(const nmat4& m, T s){nmat4 out;for(int i=0; i<16; ++i)out[i]=m[i]/s;return out;}
   // ------------------------------------------------ matrix4 vector operators
-  NTL_HD T rowVMult(int index, const nvec3<T>& v)const{T out = T(0.0);for(int i=0;i<3;++i)out+=n[(index*4)+i]*v[i];return out+n[(index*4)+3];}
-  NTL_HD friend nvec3<T> operator*(const nmat4& m, const nvec3<T>& v){return nvec3<T>(m.rowVMult(0, v), m.rowVMult(1, v), m.rowVMult(2, v));}//affine only
+  NTL_HD T rowVMult(int index, const nvec3<T>& v)const{T out = T(0.0);
+    for(int i=0;i<3;++i)out+=n[(index*4)+i]*v[i];return out+n[(index*4)+3];}
+  NTL_HD friend nvec3<T> operator*(const nmat4& m, const nvec3<T>& v){
+    return nvec3<T>(m.rowVMult(0, v), m.rowVMult(1, v), m.rowVMult(2, v));}//affine only
   // ------------------------------------------- matrix4 matrix3 operator
-  NTL_HD nmat4& operator=(const nmat3<T>& m){this->identity();for(int i=0; i<3; ++i)for(int j=0; j<3; ++j)(*this)(i,j)=m(i,j);return *this;}
-  NTL_HD nmat3<T> asM3()const{nmat3<T> out;for(int i=0; i<3; ++i)for(int j=0; j<3; ++j)out(i,j)=n[(i*4)+j];return out;}
+  NTL_HD nmat4& operator=(const nmat3<T>& m){this->identity();
+    for(int i=0; i<3; ++i)for(int j=0; j<3; ++j)(*this)(i,j)=m(i,j);return *this;}
+  NTL_HD nmat3<T> asM3()const{nmat3<T> out;
+    for(int i=0; i<3; ++i)for(int j=0; j<3; ++j)out(i,j)=n[(i*4)+j];return out;}
   // ------------------------------------------- matrix4 matrix4 operators
   NTL_HD nmat4 operator+(const nmat4& m)const{nmat4 out;for(int i=0; i<16; ++i)out[i]=n[i]+m[i];return out;}
   NTL_HD nmat4 operator-(const nmat4& m)const{nmat4 out;for(int i=0; i<16; ++i)out[i]=n[i]-m[i];return out;}
@@ -65,7 +69,8 @@ public:
   // ---------------------------------------- equality operators
   NTL_HD bool operator==(const nmat4& m)const{for(int i=0; i<16; ++i)if(n[i]!=m[i])return false;return true;}
   NTL_HD bool operator!=(const nmat4& m)const{return !(*this==m);}
-  NTL_HD bool almostEqual(const nmat4& m,T eps)const{for(int i=0;i<16;++i){if(std::fabs(n[i]-m.n[i])>eps)return false;}return true;}
+  NTL_HD bool almostEqual(const nmat4& m,T eps)const{
+    for(int i=0;i<16;++i){if(std::fabs(n[i]-m.n[i])>eps)return false;}return true;}
   // ------------------------------------------ utility functions
   NTL_HD void identity(){ for(int i=0;i<4;++i)for(int j=0;j<4;++j)if(i==j)n[i*4+j]=1;else n[i*4+j]=0;}
   NTL_HD void transpose(){

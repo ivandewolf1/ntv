@@ -63,7 +63,8 @@ class nvec2
   NTL_HD nvec2 normalized()const{nvec2 q(*this);q.normalize();return q;}
   NTL_HD T dot(const nvec2& v) const{return (n[0]*v[0] + n[1]*v[1]);}
   NTL_HD nvec2 lerp(const nvec2& v,const T& t) const{return (*this) + t*(v-(*this));}
-  NTL_HD bool almostEqual(const nvec2& v,T eps) const {return std::fabs(n[0]-v.n[0]) <= eps && std::fabs(n[1]-v.n[1]) <= eps;}
+  NTL_HD bool almostEqual(const nvec2& v,T eps) const {
+    return std::fabs(n[0]-v.n[0]) <= eps && std::fabs(n[1]-v.n[1]) <= eps;}
 
  private:
   T n[2];

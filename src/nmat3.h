@@ -47,15 +47,19 @@ class nmat3 // nano matrix 3,row-major 3x3 matrices for geometric transforms
   NTL_HD friend nmat3 operator*(T s,const nmat3& m){return m*s;}
   NTL_HD friend nmat3 operator/(const nmat3& m,T s){nmat3 out;for(int i=0;i<9;++i)out[i]=m[i]/s;return out;}
   // ------------------------------------------- matrix3 vector operators (this needs to be highly performant)
-  NTL_HD nvec3<T> operator*(const nvec3<T>& v) const {return nvec3<T>(n[0]*v[0] + n[1]*v[1] + n[2]*v[2],
-        n[3]*v[0] + n[4]*v[1] + n[5]*v[2],n[6]*v[0] + n[7]*v[1] + n[8]*v[2]);}
+  NTL_HD nvec3<T> operator*(const nvec3<T>& v) const {
+    return nvec3<T>(n[0]*v[0] + n[1]*v[1] + n[2]*v[2],
+      n[3]*v[0] + n[4]*v[1] + n[5]*v[2],
+      n[6]*v[0] + n[7]*v[1] + n[8]*v[2]);}
   // 2D affine: treat v as (x,y,1),return xy (no w-divide)
   NTL_HD nvec2<T> operator*(const nvec2<T>& v) const {
     return nvec2<T>(n[0]*v[0] + n[1]*v[1] + n[2],n[3]*v[0] + n[4]*v[1] + n[5]);}
   // ----------------------------------------- matrix3 quaternion operators
   NTL_HD void fromNquat(const nquat<T>& q){
     const nvec3<T> qv = q.imag();const T w = q.real();
-    const T x2=qv[0]*qv[0],y2=qv[1]*qv[1],z2=qv[2]*qv[2],sx=w*qv[0],sy=w*qv[1],sz=w*qv[2],xz=qv[0]*qv[2],yz=qv[1]*qv[2],xy=qv[0]*qv[1];
+    const T x2=qv[0]*qv[0],y2=qv[1]*qv[1],z2=qv[2]*qv[2],
+    sx=w*qv[0],sy=w*qv[1],sz=w*qv[2],
+    xz=qv[0]*qv[2],yz=qv[1]*qv[2],xy=qv[0]*qv[1];
     // right-hand R for column vectors (matches nquat * v)
     n[0]=1-2*(y2+z2);n[1]=2*(xy-sz);n[2]=2*(xz+sy);
     n[3]=2*(xy+sz);n[4]=1-2*(x2+z2);n[5]=2*(yz-sx);
@@ -83,7 +87,8 @@ class nmat3 // nano matrix 3,row-major 3x3 matrices for geometric transforms
   // -------------------------------------------- equality functions
   NTL_HD bool operator == (const nmat3& m)const{for(int i=0;i<9;++i)if(n[i]!=m[i])return false;return true;}
   NTL_HD bool operator != (const nmat3& m)const{return !(*this==m);}
-  NTL_HD bool almostEqual(const nmat3& m,T eps)const{for(int i=0;i<9;++i){if(std::fabs(n[i]-m.n[i])>eps)return false;}return true;}
+  NTL_HD bool almostEqual(const nmat3& m,T eps)const{
+    for(int i=0;i<9;++i){if(std::fabs(n[i]-m.n[i])>eps)return false;}return true;}
   // ---------------------------------------------- mutators
   NTL_HD void identity(){n[0]=1;n[1]=0;n[2]=0;n[3]=0;n[4]=1;n[5]=0;n[6]=0;n[7]=0;n[8]=1;}
   NTL_HD void transpose(){nvec3<T> A,B,C;A.set(n[0],n[3],n[6]);
@@ -97,15 +102,19 @@ class nmat3 // nano matrix 3,row-major 3x3 matrices for geometric transforms
   NTL_HD T determinant2d(int a,int b,int c,int d)const{return n[a] * n[d] - n[c] * n[b];}
   NTL_HD T determinant()const{T ab=determinant2d(3,6,4,7);T ac=determinant2d(3,6,5,8);
     T bc=determinant2d(4,7,5,8);T a=n[0]*bc;T b=n[1]*ac;T c=n[2]*ab;return a-b+c;}
-  NTL_HD nmat3<T> inverse() const {nmat3<T> a;a.n[0]=(n[4]*n[8]-n[5]*n[7]);a.n[1]=-(n[1]*n[8]-n[2]*n[7]);a.n[2]=(n[1]*n[5]-n[2]*n[4]);
+  NTL_HD nmat3<T> inverse() const {nmat3<T> a;
+    a.n[0]=(n[4]*n[8]-n[5]*n[7]);a.n[1]=-(n[1]*n[8]-n[2]*n[7]);a.n[2]=(n[1]*n[5]-n[2]*n[4]);
     a.n[3]=-(n[3]*n[8]-n[5]*n[6]);a.n[4]=(n[0]*n[8]-n[2]*n[6]);a.n[5]=-(n[0]*n[5]-n[2]*n[3]);
     a.n[6]=(n[3]*n[7]-n[4]*n[6]);a.n[7]=-(n[0]*n[7]-n[1]*n[6]);a.n[8]=(n[0]*n[4]-n[1]*n[3]);
     const T det = n[0]*a.n[0] + n[1]*a.n[3] + n[2]*a.n[6];if (det == T(0)) return nmat3<T>();
     const T invDet = T(1) / det;for (int i = 0;i < 9;++i) a.n[i] *= invDet;return a;}
   // view-style linear: setRows(right,up,forward) so M * look ≈ (0,0,1);forward is row 2
   NTL_HD void lookat(const nvec3<T>& look){lookat(look,nvec3<T>(T(0),T(1),T(0)));}
-  NTL_HD void lookat(const nvec3<T>& look,const nvec3<T>& up){nvec3<T> f = look.normalized();nvec3<T> u = up.normalized();
-    if (std::abs(f.dot(u)) > 0.9999) u = (std::abs(f[2])<0.9999) ? nvec3<T>(T(0),T(0),T(1)):nvec3<T>(T(1),T(0),T(0));
+  NTL_HD void lookat(const nvec3<T>& look,const nvec3<T>& up){
+    nvec3<T> f = look.normalized();nvec3<T> u = up.normalized();
+    if (std::abs(f.dot(u)) > 0.9999) 
+      u = (std::abs(f[2])<0.9999) 
+      ? nvec3<T>(T(0),T(0),T(1)):nvec3<T>(T(1),T(0),T(0));
     nvec3<T> r = u.cross(f);if (r.dot(r) > 0) r /= std::sqrt(r.dot(r));else r = nvec3<T>(T(1),T(0),T(0));
     nvec3<T> u2 = f.cross(r);setRows(r,u2,f);}
 private:

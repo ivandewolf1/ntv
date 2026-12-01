@@ -64,7 +64,8 @@ class nvec3
   NTL_HD T dot(const nvec3& v)const{return (n[0]*v[0] + n[1]*v[1] + n[2]*v[2]);}
   NTL_HD nvec3 cross(const nvec3& v)const{return nvec3(n[1]*v[2]-n[2]*v[1],n[2]*v[0]-n[0]*v[2],n[0]*v[1]-n[1]*v[0]);}
   NTL_HD nvec3 lerp(const nvec3& v,const T& t)const {return (*this)+t*(v-(*this));}
-  NTL_HD bool almostEqual(const nvec3& v,T eps)const{return std::fabs(n[0]-v.n[0])<=eps && std::fabs(n[1]-v.n[1])<=eps && std::fabs(n[2]-v.n[2])<=eps;}
+  NTL_HD bool almostEqual(const nvec3& v,T eps)const{
+    return std::fabs(n[0]-v.n[0])<=eps && std::fabs(n[1]-v.n[1])<=eps && std::fabs(n[2]-v.n[2])<=eps;}
 
  private:
   T n[3];
